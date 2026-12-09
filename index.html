@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Next Level</title>
+<meta name="claude:search" content="Persönliche Trainings- und Motivations-App für einen jungen Fußballer: Wochenziele aus der Spielerkarte abhaken, Jonglier-Rekorde eintragen, nach Spielen den Fokus festhalten und Schritt für Schritt den Weg zum Trainer gehen, mit Trainertagebuch. Dunkles Flutlicht-Design in Rasengrün und Orange, wie eine Sport-App.">
+<meta name="theme-color" content="#0d1a13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Next Level">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kurzer Trainer an der Seitenlinie: direkt, ermutigend, nie Druck
+   IDEA: Flutlicht-Abend auf dem Kunstrasen, Anzeigetafel + Taktikboard
+   PICTURE: großer Wochenring (Anzeigetafel) oben, Trainerweg als Treppe
+   COLOUR+TYPE: Nachtrasen, Rasengrün, Flutlicht-Orange für das eine Ziel; Barlow Condensed + Barlow
+   LAYOUT: eine Spalte, Karten, Navigation unten fixiert, Safe-Area */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3ef,#0d1a13);--card:light-dark(#ffffff,#13261c);--card2:light-dark(#e3ece6,#1a3226);
+--ink:light-dark(#0f1f16,#eef5f0);--mute:light-dark(#4d6356,#9db5a6);--line:light-dark(#cfdcd3,#24402f);
+--g:#2e9a58;--g2:light-dark(#1f8a4a,#3ccf74);--o:#ff9f1a;--o2:light-dark(#c46a00,#ffb020)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(84px + env(safe-area-inset-bottom)) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:40px;font-weight:800}h2{font-size:26px;font-weight:700}h3{font-size:20px;font-weight:700}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:6px 0 18px}
+.date{color:var(--mute);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px}
+.sub{color:var(--mute);font-size:15px;margin:4px 0 0}
+.row{display:flex;gap:12px;align-items:center}.sp{justify-content:space-between}
+.hero{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.ring{width:150px;height:150px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .num{font-size:52px;font-weight:800}.ring small{display:block;color:var(--mute);font-size:14px;margin-top:-6px}
+.btn{appearance:none;border:0;border-radius:14px;min-height:48px;padding:10px 16px;font:600 16px Barlow,sans-serif;background:var(--g);color:#fff;cursor:pointer;width:100%}
+.btn.ghost{background:var(--card2);color:var(--ink)}.btn.on{background:var(--o);color:#1a1100}
+.btn.sm{min-height:44px;width:auto;padding:8px 14px;font-size:15px}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.chip:focus-visible,nav button:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.day{text-align:center;font-size:13px;color:var(--mute)}
+.day i{display:block;height:34px;border-radius:10px;background:var(--card2);margin-top:4px;border:2px solid transparent}
+.day i.w{background:var(--g)}.day i.j{background:linear-gradient(var(--g2),var(--g2)) bottom/100% 30% no-repeat,var(--card2)}.day i.w.j{background:linear-gradient(var(--o),var(--o)) bottom/100% 30% no-repeat,var(--g)}
+.day i.t{border-color:var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tip{border-left:0;background:linear-gradient(135deg,var(--card),var(--card2))}
+.kick{font-family:"Barlow Condensed",sans-serif;font-weight:700;color:var(--o2);font-size:15px;letter-spacing:.02em}
+.steps{list-style:none;margin:12px 0 0;padding:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 18px "Barlow Condensed";background:var(--card2);color:var(--mute);border:0;cursor:pointer}
+.steps li.cur .dot{background:var(--o);color:#1a1100}.steps li.done .dot{background:var(--g);color:#fff}
+.steps li.done .t{color:var(--mute)}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--card2);color:var(--mute);margin-right:6px;white-space:nowrap}
+.chip.now{background:var(--g);color:#fff}
+.bar{height:12px;border-radius:99px;background:var(--card2);overflow:hidden;margin:10px 0 4px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--o));border-radius:99px;transition:width .5s}
+.big{font:800 44px/1 "Barlow Condensed";}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.stats div{background:var(--card2);border-radius:14px;padding:10px;text-align:center}.stats .num{font-size:30px;font-weight:800}.stats span{display:block;font-size:13px;color:var(--mute)}
+input,textarea{font:16px Barlow,sans-serif;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:600;margin:12px 0 6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.seg .btn{background:var(--card2);color:var(--ink)}.seg .btn.on{background:var(--g);color:#fff}
+.log{list-style:none;padding:0;margin:10px 0 0}.log li{padding:10px 0;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.log time{color:var(--mute);font-size:14px;white-space:nowrap}
+.x{appearance:none;border:0;background:none;color:var(--mute);font-size:14px;min-height:44px;min-width:44px;cursor:pointer}
+.mis{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.mis:first-of-type{border-top:0}.mis .dot{flex:none;width:30px;height:30px;font-size:15px}.mis.done .dot{background:var(--g);color:#fff}.mis.done span{color:var(--mute);text-decoration:line-through}
+nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);
+display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
+nav button{appearance:none;border:0;background:none;color:var(--mute);font:600 13px Barlow,sans-serif;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border-radius:12px}
+nav button svg{width:24px;height:24px}nav button[aria-current=page]{color:var(--g2)}
+.view{display:none}.view.act{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.view.act{animation:none}.bar>i{transition:none}}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.note{font-size:14px;color:var(--mute)}
+a{color:var(--g2)}
+@media(max-width:380px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEUTE -->
+<section class="view act" id="v-heute">
+  <div class="top"><div><div class="date" id="today"></div><h1 id="hello">Moin!</h1></div></div>
+  <div class="card">
+    <div class="hero">
+      <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--card2)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="var(--g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .6s"/></svg>
+        <div class="in"><div><div class="num" id="ringNum">0/3</div><small>diese Woche</small></div></div></div>
+      <div>
+        <div class="kick">Hausaufgabe</div>
+        <h2>Einmal um die Welt</h2>
+        <p class="sub" id="weltSub">3-mal pro Woche üben.</p>
+        <div style="margin-top:12px"><button class="btn" id="bWelt">Heute geübt</button></div>
+      </div>
+    </div>
+    <div class="days" id="days"></div>
+    <div class="legend"><span><b style="background:var(--g)"></b>Um die Welt</span><span><b style="background:var(--g2)"></b>Jonglieren</span></div>
+  </div>
+  <div class="card">
+    <div class="row sp"><div><div class="kick">Jeden Tag 5 Minuten</div><h3>Jonglieren</h3><p class="sub" id="jongSub"></p></div></div>
+    <div style="margin-top:12px"><button class="btn ghost" id="bJong">5 Minuten geschafft</button></div>
+  </div>
+  <div class="card tip">
+    <div class="kick">Trainerblick der Woche</div>
+    <p style="margin:6px 0 12px;font-size:18px;font-weight:600" id="blick"></p>
+    <button class="btn ghost sm" data-go="trainer" data-focus="tbText">Ins Trainertagebuch</button>
+  </div>
+  <div class="card"><div class="kick">Tipp vom Profi-Training</div><p style="margin:6px 0 0" id="tipp"></p></div>
+</section>
+
+<!-- KARTE -->
+<section class="view" id="v-karte">
+  <div class="top"><div><div class="date">Aufgaben von der Spielerkarte</div><h1>Meine Karte</h1></div></div>
+  <div class="card">
+    <div class="kick">Hausaufgabe bis zur Rückrunde</div>
+    <h2>Einmal um die Welt</h2>
+    <p class="sub">5 Stationen: beide Füße, beide Knie, Kopf. Tipp auf die Nummer, wenn du eine Stufe sicher kannst.</p>
+    <ol class="steps" id="weltSteps"></ol>
+    <p class="note" style="margin:8px 0 0">Knie: Oberschenkel waagerecht. Kopf: mit der Stirn stoßen, Augen offen. Platz: 2 × 2 m reichen.</p>
+    <div class="stats"><div><div class="num" id="stTotal">0</div><span>Einheiten</span></div><div><div class="num" id="stWeeks">0</div><span>Wochen 3/3</span></div><div><div class="num" id="stRow">0</div><span>in Folge</span></div></div>
+  </div>
+  <div class="card">
+    <div class="kick">Pflicht für alle</div>
+    <h2>Jonglieren</h2>
+    <p class="sub">Nach dem Urlaub mindestens das Doppelte vom Test am 7.12.</p>
+    <div id="jongTestBox"></div>
+    <div id="jongProg"></div>
+    <label for="jVal">Neuer Versuch (Kontakte am Stück)</label>
+    <div class="row"><input id="jVal" type="number" inputmode="numeric" min="0" placeholder="z. B. 25"><button class="btn sm" id="bJVal">Eintragen</button></div>
+    <ul class="log" id="jLog"></ul>
+  </div>
+  <div class="card">
+    <div class="kick">Nächster Schritt vom Trainer</div>
+    <h2>Konzentration über das ganze Spiel</h2>
+    <p class="sub">Auch nach Ballverlust sofort umschalten. Nach jedem Spiel kurz ehrlich zu dir selbst sein.</p>
+    <label>Wie oft warst du nach Ballverlust sofort wieder da?</label>
+    <div class="seg" id="fSeg"><button class="btn" data-v="2">Meistens</button><button class="btn" data-v="1">Manchmal</button><button class="btn" data-v="0">Noch selten</button></div>
+    <label for="fNote">Eine Szene, die ich mitnehme</label>
+    <textarea id="fNote" placeholder="z. B. In der 2. Halbzeit nach Fehlpass sofort nachgesetzt und Ball zurückerobert."></textarea>
+    <div style="margin-top:10px"><button class="btn" id="bFokus">Spiel speichern</button></div>
+    <ul class="log" id="fLog"></ul>
+  </div>
+</section>
+
+<!-- TRAINER -->
+<section class="view" id="v-trainer">
+  <div class="top"><div><div class="date">Ohne Druck, Schritt für Schritt</div><h1>Mein Weg zum Trainer</h1></div></div>
+  <div class="card">
+    <div class="row sp"><h3>Die Treppe</h3><span class="chip now" id="tCount">0/6</span></div>
+    <ol class="steps" id="tSteps"></ol>
+    <p class="note" style="margin:6px 0 0">Altersangaben sind übliche Werte. Frag beim Verein oder beim FLVW nach, was für dich gilt.</p>
+  </div>
+  <div class="card">
+    <div class="kick">Kleine Trainer-Missionen</div>
+    <h3>Denk wie ein Trainer</h3>
+    <p class="sub">Jede schaffst du in einem Training oder Spiel. Tippen zum Abhaken.</p>
+    <div id="mis" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <div class="kick">Trainertagebuch</div>
+    <h3 id="tbQ"></h3>
+    <textarea id="tbText" placeholder="Was hast du gesehen, gelernt oder ausprobiert?"></textarea>
+    <div style="margin-top:10px"><button class="btn" id="bTb">Eintrag speichern</button></div>
+    <ul class="log" id="tbLog"></ul>
+    <p class="note">Ideen für Übungen: <a href="https://www.dfb.de/" target="_blank" rel="noopener">dfb.de</a> (Bereich Training)</p>
+  </div>
+</section>
+
+<!-- ICH -->
+<section class="view" id="v-ich">
+  <div class="top"><div><div class="date">Einstellungen</div><h1>Ich</h1></div></div>
+  <div class="card">
+    <label for="nm" style="margin-top:0">Dein Vorname</label>
+    <input id="nm" autocomplete="given-name" placeholder="Vorname">
+    <p class="note">Steht nur auf deinem iPhone.</p>
+  </div>
+  <div class="card">
+    <h3>Wochenbericht an Papa</h3>
+    <p class="sub">Kopiert eine kurze Zusammenfassung. Dann in WhatsApp oder iMessage einfügen.</p>
+    <div style="margin-top:12px"><button class="btn" id="bRep">Bericht kopieren</button></div>
+    <textarea id="repOut" readonly style="margin-top:10px;display:none"></textarea>
+  </div>
+  <div class="card">
+    <h3>Sicherung</h3>
+    <p class="sub">Deine Einträge sind nur auf diesem Gerät gespeichert. Kopier ab und zu den Sicherungscode und schick ihn dir selbst, dann geht nichts verloren.</p>
+    <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn sm ghost" id="bBak">Sicherungscode kopieren</button><button class="btn sm ghost" id="bImpShow">Code einfügen</button></div>
+    <textarea id="bakOut" style="margin-top:10px;display:none" placeholder="Sicherungscode hier einfügen"></textarea>
+    <button class="btn sm" id="bImp" style="display:none;margin-top:8px">Wiederherstellen</button>
+  </div>
+  <p class="note" style="padding:0 4px">Diese App ist nicht mit dem Familien-Dashboard verbunden. Was du hier einträgst, sehen andere nur, wenn du den Bericht schickst.</p>
+</section>
+</div>
+
+<nav id="nav">
+  <button data-go="heute" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Heute</button>
+  <button data-go="karte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Karte</button>
+  <button data-go="trainer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4v-5h4v-5h4V5h4"/></svg>Trainer</button>
+  <button data-go="ich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Ich</button>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const KEY='nextlevel-v1';
+const WELT=['Einzeln üben: je 10x linker Fuß, linkes Knie, rechtes Knie, rechter Fuß, Kopf 5x.','Halbe Welt: linker Fuß, linkes Knie, Kopf. Zwischenkontakte erlaubt.','Ganze Welt: alle 5 Stationen der Reihe nach. Zwischenkontakte erlaubt.','Profi: jede Station genau 1 Kontakt. 1 Runde, dann 2, dann 3 am Stück. Filmen!'];
+const TRAINER=[
+ {t:'Als Co-Trainer in der F- oder E-Jugend helfen',w:'Jetzt',h:'Frag den Jugendleiter in deinem Verein, ob du bei einem Training mithelfen darfst.'},
+ {t:'Schiedsrichter-Anwärterlehrgang',w:'Jetzt',h:'Meist ab 12, Anmeldung über den Verein beim FLVW-Kreis.'},
+ {t:'Selbst lernen: Trainingsideen und Trainertagebuch',w:'Jetzt',h:'Übungen anschauen, eigene Ideen aufschreiben. Das Tagebuch unten zählt schon.'},
+ {t:'Sporthelfer I an der Schule',w:'ab ca. 13',h:'Über die Sportjugend NRW, an der Schule nachfragen.'},
+ {t:'DFB-Junior-Coach',w:'ab ca. 15',h:'Schulprojekt, wird später auf die Trainerlizenz angerechnet.'},
+ {t:'Kindertrainer-Zertifikat oder Trainer C',w:'ab 16',h:'Beim FLVW. Dann bist du offiziell Trainer.'}];
+const MIS=['Schau 10 Minuten eines Spiels nur auf eine Position. Was macht der Spieler ohne Ball?','Erklär einem jüngeren Kind eine Übung so, dass es sie sofort versteht.','Denk dir ein Aufwärmspiel für 10 Kinder aus, mit Ball, ohne lange Schlangen.','Frag deinen Trainer, warum er heute genau diese Übung gewählt hat.','Zähl in einem Spiel, wie oft dein Team nach Ballverlust sofort nachsetzt.','Lob im Training zwei Mitspieler für etwas Konkretes.','Pfeif bei einem Trainingsspiel mal 5 Minuten selbst.','Schreib nach einem Spiel auf: Was würdest du als Trainer in der Halbzeit sagen?'];
+const BLICK=['Welche Übung im Training hat heute am meisten Spaß gemacht, und warum?','Was hat der Trainer gesagt, das du dir merken willst?','Wer in deinem Team hat sich zuletzt am meisten verbessert? Woran siehst du das?','Wenn du morgen das Training leiten würdest: Womit fängst du an?','Was macht ein Trainer, wenn ein Kind keine Lust hat?','Welche Szene aus dem letzten Spiel würdest du deinem Team zeigen?','Was ist dir beim Profi-Fußball im Stadion aufgefallen, das ein Trainer gesteuert hat?','Was können Jüngere von dir lernen?'];
+const TIPPS=['Wenig, aber regelmäßig schlägt viel auf einmal. Lieber 5 Minuten jeden Tag als eine Stunde am Sonntag.','Beim Jonglieren nicht auf den Ball starren, sondern locker bleiben. Kleine, weiche Kontakte.','Nach Ballverlust zählen die ersten 5 Sekunden. Sofort Druck machen, nicht ärgern.','Beidfüßig üben. Der schwache Fuß wird nur stark, wenn er Arbeit bekommt.','Vor jedem Ballkontakt kurz schulterblicken. Profis machen das ständig.','Trinken und Schlaf sind Training. Ausgeruht lernt dein Körper schneller.','Fehler gehören dazu. Wichtig ist, was du in der nächsten Aktion machst.','Gute Trainer stellen Fragen statt nur Anweisungen zu geben. Probier es mal bei einem Mitspieler.','Filme dich bei einer Übung. Du siehst sofort, was schon klappt.','Kommunikation gewinnt Spiele. Ruf Namen, gib Kommandos, auch wenn du müde bist.'];
+const DOW=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const de=s=>{const d=parse(s);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const weekKey=d=>ymd(monday(d));
+const kw=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
+const fresh=()=>({v:1,name:'',welt:{},weltStufe:0,jong:[],jongTest:null,jongTage:{},fokus:[],tStufen:[false,false,false,false,false,false],mis:{},tb:[]});
+let S=fresh(),canSave=true;
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){canSave=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(canSave){canSave=false;toast('Speichern klappt hier nicht. Bitte Sicherungscode nutzen.')}}};
+const $=id=>document.getElementById(id);
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)};
+
+function weekCount(mon){let c=0;for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);if(S.welt[ymd(d)])c++}return c}
+function weekStats(){
+  const keys=Object.keys(S.welt);if(!keys.length)return{total:0,full:0,row:0};
+  const weeks={};keys.forEach(k=>{const w=weekKey(parse(k));weeks[w]=(weeks[w]||0)+1});
+  const full=Object.values(weeks).filter(n=>n>=3).length;
+  let row=0;const m=monday(new Date());if((weeks[ymd(m)]||0)<3)m.setDate(m.getDate()-7);
+  while((weeks[ymd(m)]||0)>=3){row++;m.setDate(m.getDate()-7)}
+  return{total:keys.length,full,row};
+}
+function best(){return S.jong.reduce((a,b)=>Math.max(a,b.v),0)}
+
+function renderHeute(){
+  const now=new Date(),t=ymd(now);
+  $('today').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  const h=now.getHours();const g=h<11?'Guten Morgen':h<18?'Hi':'Guten Abend';
+  $('hello').textContent=S.name?g+', '+S.name+'!':g+'!';
+  const mon=monday(now),c=weekCount(mon);
+  $('ringNum').textContent=c+'/3';
+  $('ringArc').style.strokeDashoffset=326.7*(1-Math.min(c,3)/3);
+  $('ringArc').setAttribute('stroke',c>=3?'var(--o)':'var(--g)');
+  $('weltSub').textContent=c>=3?'Wochenziel geschafft. Alles darüber ist Bonus.':c===0?'3-mal pro Woche üben. Heute ist ein guter Tag zum Starten.':'Noch '+(3-c)+'-mal diese Woche. Du bist auf Stufe '+(S.weltStufe+1)+'.';
+  const done=!!S.welt[t];$('bWelt').textContent=done?'Heute erledigt (rückgängig)':'Heute geübt';$('bWelt').classList.toggle('on',done);
+  const jd=!!S.jongTage[t];$('bJong').textContent=jd?'Heute erledigt (rückgängig)':'5 Minuten geschafft';$('bJong').classList.toggle('on',jd);
+  const b=best(),z=S.jongTest?S.jongTest*2:null;
+  $('jongSub').textContent=b?('Dein Rekord: '+b+(z?' · Ziel: '+z:'')):'Trag unter Karte deinen Test vom 7.12. ein.';
+  let html='';for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);const k=ymd(d);html+='<div class="day">'+DOW[i]+'<i class="'+(S.welt[k]?'w ':'')+(S.jongTage[k]?'j ':'')+(k===t?'t':'')+'"></i></div>'}
+  $('days').innerHTML=html;
+  const n=kw(now);$('blick').textContent=BLICK[n%BLICK.length];
+  const doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);$('tipp').textContent=TIPPS[doy%TIPPS.length];
+}
+function renderKarte(){
+  $('weltSteps').innerHTML=WELT.map((s,i)=>{const cls=i<S.weltStufe?'done':i===S.weltStufe?'cur':'';return '<li class="'+cls+'"><button class="dot" data-stufe="'+i+'" aria-label="Stufe '+(i+1)+(i<S.weltStufe?' geschafft':'')+'">'+(i<S.weltStufe?'✓':i+1)+'</button><div class="t"><b>Stufe '+(i+1)+'</b><br>'+esc(s)+'</div></li>'}).join('');
+  const st=weekStats();$('stTotal').textContent=st.total;$('stWeeks').textContent=st.full;$('stRow').textContent=st.row;
+  const b=best();
+  $('jongTestBox').innerHTML=S.jongTest?'<div class="row sp" style="margin-top:12px"><div><div class="note">Test am 7.12.</div><div class="big">'+S.jongTest+'</div></div><div style="text-align:right"><div class="note">Ziel nach dem Urlaub</div><div class="big" style="color:var(--o2)">'+S.jongTest*2+'</div></div></div><button class="x" id="bJTestEdit" style="min-height:32px;padding:0">Testwert ändern</button>'
+   :'<label for="jTest">Dein Testwert vom 7.12.</label><div class="row"><input id="jTest" type="number" inputmode="numeric" min="0" placeholder="Kontakte"><button class="btn sm" id="bJTest">Speichern</button></div><p class="note">Ehrlich eintragen. Das Ziel ist das Doppelte.</p>';
+  if(S.jongTest){const z=S.jongTest*2,p=Math.min(100,Math.round(b/z*100));
+    $('jongProg').innerHTML='<div class="bar"><i style="width:'+p+'%"></i></div><div class="note">'+(b>=z?'Ziel geschafft! Rekord '+b+'. Jetzt neues Ziel: '+(b+10)+'?':b?'Rekord '+b+', noch '+(z-b)+' bis zum Ziel.':'Noch kein Versuch eingetragen.')+'</div>'}
+  else $('jongProg').innerHTML='';
+  $('jLog').innerHTML=S.jong.slice().reverse().slice(0,8).map((e,i)=>'<li><span><b>'+e.v+'</b> Kontakte'+(e.v===b?' <span class="chip now">Rekord</span>':'')+'</span><span><time>'+de(e.d)+'</time><button class="x" data-del-j="'+(S.jong.length-1-i)+'" aria-label="Löschen">×</button></span></li>').join('');
+  const L=['Noch selten','Manchmal','Meistens'];
+  $('fLog').innerHTML=S.fokus.slice().reverse().slice(0,6).map((e,i)=>'<li><span><span class="chip'+(e.v===2?' now':'')+'">'+L[e.v]+'</span>'+(e.n?'<br>'+esc(e.n):'')+'</span><span><time>'+de(e.d)+'</time><button class="x" data-del-f="'+(S.fokus.length-1-i)+'" aria-label="Löschen">×</button></span></li>').join('');
+}
+function renderTrainer(){
+  const cur=S.tStufen.indexOf(false);
+  $('tCount').textContent=S.tStufen.filter(Boolean).length+'/6';
+  $('tSteps').innerHTML=TRAINER.map((s,i)=>{const d=S.tStufen[i];return '<li class="'+(d?'done':i===cur?'cur':'')+'"><button class="dot" data-t="'+i+'" aria-label="Schritt '+(i+1)+(d?' erledigt':'')+'">'+(d?'✓':i+1)+'</button><div class="t"><span class="chip'+(s.w==='Jetzt'?' now':'')+'">'+esc(s.w)+'</span><b>'+esc(s.t)+'</b><div class="note">'+esc(s.h)+'</div></div></li>'}).join('');
+  $('mis').innerHTML=MIS.map((m,i)=>'<div class="mis'+(S.mis[i]?' done':'')+'" data-mis="'+i+'" role="button" tabindex="0"><span class="dot">'+(S.mis[i]?'✓':i+1)+'</span><span>'+esc(m)+'</span></div>').join('');
+  $('tbQ').textContent=BLICK[kw(new Date())%BLICK.length];
+  $('tbLog').innerHTML=S.tb.slice().reverse().map((e,i)=>'<li><span>'+(e.q?'<span class="note">'+esc(e.q)+'</span><br>':'')+esc(e.t)+'</span><span><time>'+de(e.d)+'</time><button class="x" data-del-t="'+(S.tb.length-1-i)+'" aria-label="Löschen">×</button></span></li>').join('');
+}
+function renderIch(){if(document.activeElement!==$('nm'))$('nm').value=S.name}
+function render(){renderHeute();renderKarte();renderTrainer();renderIch()}
+
+const VIEWS=['heute','karte','trainer','ich'];
+function go(v,focus){if(!VIEWS.includes(v))v='heute';
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('act',x===v));
+  document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===v)&&b.setAttribute('aria-current','page'));
+  if(location.hash!=='#'+v)try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}
+  window.scrollTo(0,0);if(focus)setTimeout(()=>$(focus)&&$(focus).focus(),250)}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,[data-mis]');if(!el)return;
+  const t=ymd(new Date());
+  if(el.dataset.go){go(el.dataset.go,el.dataset.focus);return}
+  if(el.id==='bWelt'){if(S.welt[t])delete S.welt[t];else{S.welt[t]=S.weltStufe+1;const c=weekCount(monday(new Date()));toast(c===3?'Wochenziel geschafft! Stark.':c>3?'Bonus-Einheit. Respekt.':'Eingetragen. Noch '+(3-c)+' diese Woche.')}save();render();return}
+  if(el.id==='bJong'){if(S.jongTage[t])delete S.jongTage[t];else{S.jongTage[t]=1;toast('5 Minuten. Jeder Tag zählt.')}save();render();return}
+  if(el.dataset.stufe!==undefined){const i=+el.dataset.stufe;S.weltStufe=i<S.weltStufe?i:i+1;if(S.weltStufe>WELT.length)S.weltStufe=WELT.length;if(i>=S.weltStufe-1&&S.weltStufe>i)toast(S.weltStufe>=WELT.length?'Profi-Stufe geschafft! Film es für deinen Trainer.':'Stufe '+(i+1)+' sitzt. Weiter so.');save();render();return}
+  if(el.id==='bJTest'){const v=parseInt($('jTest').value,10);if(!(v>=0)){toast('Bitte eine Zahl eintragen.');return}S.jongTest=v;save();render();toast('Ziel: '+v*2+' Kontakte.');return}
+  if(el.id==='bJTestEdit'){S.jongTest=null;save();render();return}
+  if(el.id==='bJVal'){const v=parseInt($('jVal').value,10);if(!(v>=0)){toast('Bitte eine Zahl eintragen.');return}const old=best();S.jong.push({d:t,v});S.jongTage[t]=1;$('jVal').value='';save();render();toast(v>old&&old>0?'Neuer Rekord: '+v+'!':'Eingetragen.');return}
+  if(el.dataset.delJ!==undefined){S.jong.splice(+el.dataset.delJ,1);save();render();return}
+  if(el.closest('#fSeg')){document.querySelectorAll('#fSeg .btn').forEach(b=>b.classList.toggle('on',b===el));return}
+  if(el.id==='bFokus'){const on=document.querySelector('#fSeg .btn.on');if(!on){toast('Wähl kurz aus, wie es lief.');return}S.fokus.push({d:t,v:+on.dataset.v,n:$('fNote').value.trim()});$('fNote').value='';on.classList.remove('on');save();render();toast('Gespeichert. Ehrlichkeit macht dich besser.');return}
+  if(el.dataset.delF!==undefined){S.fokus.splice(+el.dataset.delF,1);save();render();return}
+  if(el.dataset.t!==undefined){const i=+el.dataset.t;S.tStufen[i]=!S.tStufen[i];save();render();if(S.tStufen[i])toast('Schritt '+(i+1)+' geschafft. Ein Trainer mehr in dir.');return}
+  if(el.dataset.mis!==undefined){const i=el.dataset.mis;S.mis[i]=S.mis[i]?0:t;save();render();if(S.mis[i])toast('Mission erledigt.');return}
+  if(el.id==='bTb'){const v=$('tbText').value.trim();if(!v){toast('Schreib erst etwas auf.');return}S.tb.push({d:t,q:$('tbQ').textContent,t:v});$('tbText').value='';save();render();toast('Im Trainertagebuch gespeichert.');return}
+  if(el.dataset.delT!==undefined){S.tb.splice(+el.dataset.delT,1);save();render();return}
+  if(el.id==='bRep'){copy(report(),$('repOut'),'Bericht kopiert. Jetzt an Papa schicken.');return}
+  if(el.id==='bBak'){copy('NL1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S)))),$('bakOut'),'Sicherungscode kopiert.');return}
+  if(el.id==='bImpShow'){$('bakOut').style.display='block';$('bakOut').readOnly=false;$('bakOut').value='';$('bImp').style.display='block';$('bakOut').focus();return}
+  if(el.id==='bImp'){try{const c=$('bakOut').value.trim().replace(/^NL1:/,'');const d=JSON.parse(decodeURIComponent(escape(atob(c))));if(!d||d.v!==1)throw 0;S=Object.assign(fresh(),d);save();render();$('bImp').style.display='none';$('bakOut').style.display='none';toast('Wiederhergestellt.')}catch(err){toast('Der Code passt nicht.')}return}
+});
+document.addEventListener('keydown',e=>{const m=e.target.closest&&e.target.closest('[data-mis]');if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();m.click()}});
+$('nm').addEventListener('input',e=>{S.name=e.target.value.trim().slice(0,30);save();renderHeute()});
+
+function report(){
+  const now=new Date(),mon=monday(now),c=weekCount(mon);let j=0;
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);if(S.jongTage[ymd(d)])j++}
+  const b=best(),wk=ymd(mon);
+  const tbW=S.tb.filter(e=>e.d>=wk).length,misN=Object.values(S.mis).filter(Boolean).length;
+  const f=S.fokus.filter(e=>e.d>=wk),L=['noch selten','manchmal','meistens'];
+  return ['Next Level · KW '+kw(now)+(S.name?' · '+S.name:''),
+   'Einmal um die Welt: '+c+'/3 diese Woche, Stufe '+Math.min(S.weltStufe+1,4)+' von 4',
+   'Jonglieren: an '+j+' Tagen geübt'+(b?', Rekord '+b:'')+(S.jongTest?', Ziel '+S.jongTest*2:''),
+   f.length?'Spiel-Fokus: nach Ballverlust '+f.map(e=>L[e.v]).join(', '):null,
+   'Trainerweg: '+S.tStufen.filter(Boolean).length+'/6 Schritte, '+misN+'/'+MIS.length+' Missionen',
+   tbW?'Trainertagebuch: '+tbW+' neue Einträge':null].filter(Boolean).join('\n');
+}
+function copy(txt,box,msg){
+  const show=()=>{box.style.display='block';box.readOnly=true;box.value=txt;box.select();toast('Text markiert. Jetzt kopieren.')};
+  try{navigator.clipboard.writeText(txt).then(()=>{toast(msg);box.style.display='block';box.value=txt},show)}catch(e){show()}
+}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+render();go(location.hash.slice(1));
+setInterval(()=>{if(document.visibilityState==='visible')renderHeute()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render()});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
