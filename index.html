@@ -111,6 +111,11 @@ a{color:var(--g2)}
 .inst{display:none;background:var(--o);color:#1a1100;border:0}
 .inst ol{margin:8px 0 0;padding-left:20px}.inst li{margin:4px 0}.inst svg{width:18px;height:18px;vertical-align:-3px}
 .inst .x{color:#1a1100}
+body.pm nav{display:none}body.pm{padding-bottom:env(safe-area-inset-bottom)}
+.pv-h{background:linear-gradient(135deg,#1f5fb8,#0f2a52);color:#fff;border:0}.pv-h .note{color:#cfe0ff}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}.cal div{text-align:center;font-size:12px;color:var(--mute)}
+.cal i{display:block;height:28px;border-radius:8px;background:var(--card2);margin-top:3px}.cal i.w{background:var(--g)}.cal i.j{background:var(--g2);opacity:.6}.cal i.w.j{background:linear-gradient(var(--o),var(--o)) bottom/100% 30% no-repeat,var(--g);opacity:1}
+.cbx{display:flex;gap:10px;align-items:center;min-height:44px}.cbx input{width:24px;height:24px;flex:none}
 .goals li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .goals li:first-child{border-top:0}.goals .gn{font:800 30px/1 "Barlow Condensed";color:var(--o2);text-align:center}.goals .gn small{display:block;font:600 12px Barlow;color:var(--mute)}
 details.how{margin-top:12px;background:var(--card2);border-radius:14px;padding:4px 14px}
@@ -143,6 +148,7 @@ details.how ol{margin:0 0 12px;padding-left:20px}details.how li{margin:6px 0}
   <div class="card">
     <div class="kick">Deine nächsten Ziele</div>
     <ul class="log goals" id="goals" style="margin-top:4px"></ul>
+    <button class="btn" data-send="1" style="margin-top:12px">An Papa senden</button>
     <details class="how"><summary>So funktioniert's</summary><ol>
       <li><b>3-mal pro Woche „Einmal um die Welt“</b> üben (Mo bis So). Danach auf „Heute geübt“ tippen.</li>
       <li><b>Jeden Tag 5 Minuten jonglieren</b> und abhaken. Wenn du einen Versuch zählst, trag die Kontakte am Stück unter „Karte“ ein.</li>
@@ -150,7 +156,8 @@ details.how ol{margin:0 0 12px;padding-left:20px}details.how li{margin:6px 0}
       <li>Kannst du eine Stufe von „Um die Welt“ sicher, tipp unter „Karte“ auf die Nummer und zeig sie Papa.</li>
       <li><b>Nach jedem Spiel</b> kurz den Fokus eintragen: Warst du nach Ballverlust sofort da?</li>
       <li><b>Trainer werden:</b> Missionen erledigen, ins Trainertagebuch schreiben, Schritt für Schritt die Treppe hoch.</li>
-      <li>Alles bringt XP. Mit XP steigst du im Level auf und holst Abzeichen. Am Sonntag den Wochenbericht an Papa schicken.</li>
+      <li>Alles bringt XP. Mit XP steigst du im Level auf und holst Abzeichen.</li>
+      <li><b>„An Papa senden“</b> tippen, wenn du etwas geschafft hast. Papa sieht dann deinen Stand und kann Rekorde aus der Ferne bestätigen. Seine Bestätigung fügst du unter „Erfolge“ ein.</li>
     </ol></details>
   </div>
   <div class="card inst" id="inst">
@@ -196,6 +203,23 @@ details.how ol{margin:0 0 12px;padding-left:20px}details.how li{margin:6px 0}
     <button class="btn ghost sm" data-go="trainer" data-focus="tbText">Ins Trainertagebuch</button>
   </div>
   <div class="card"><div class="kick">Tipp vom Profi-Training</div><p style="margin:6px 0 0" id="tipp"></p></div>
+</section>
+
+<!-- PAPA-ANSICHT -->
+<section class="view" id="v-papa">
+  <div class="top"><div><div class="date" id="pvAt"></div><h1>Papa-Ansicht</h1></div></div>
+  <div class="card pv-h"><div class="row"><div class="av" id="pvAv" style="width:72px;height:72px;font-size:34px"></div><div><div class="pn" id="pvName" style="font:800 34px/1 'Barlow Condensed'"></div><div class="note" id="pvLvl"></div></div></div>
+    <div class="bar" style="background:rgba(255,255,255,.15)"><i id="pvBar"></i></div><div class="note" id="pvXp"></div></div>
+  <div class="card"><div class="kick">Diese Woche</div><div class="stats"><div><div class="num" id="pvW"></div><span>Um die Welt</span></div><div><div class="num" id="pvJ"></div><span>Tage jongliert</span></div><div><div class="num" id="pvB"></div><span>Abzeichen</span></div></div>
+    <div class="kick" style="margin-top:14px">Letzte 4 Wochen</div><div class="cal" id="pvCal"></div>
+    <div class="legend"><span><b style="background:var(--g)"></b>Um die Welt</span><span><b style="background:var(--g2)"></b>Jonglieren</span></div></div>
+  <div class="card papa"><div class="kick">Wartet auf deine Bestätigung</div><div id="pvPend"></div></div>
+  <div class="card"><div class="kick">Jonglieren</div><div id="pvJong"></div><div class="lad" id="pvLad"></div></div>
+  <div class="card"><div class="kick">Einmal um die Welt · Trainerweg</div><ul class="log" id="pvWelt"></ul></div>
+  <div class="card"><div class="kick">Abzeichen</div><div class="tro" id="pvTro"></div></div>
+  <div class="card"><div class="kick">Spiel-Fokus</div><ul class="log" id="pvFokus"></ul></div>
+  <div class="card"><div class="kick">Trainertagebuch</div><ul class="log" id="pvTb"></ul></div>
+  <p class="note" style="padding:0 4px">Das ist der Stand, den Jaro dir geschickt hat. Für einen neuen Stand tippt er in seiner App auf „An Papa senden“.</p>
 </section>
 
 <!-- KARTE -->
@@ -286,9 +310,13 @@ details.how ol{margin:0 0 12px;padding-left:20px}details.how li{margin:6px 0}
     <p class="note">Das Bild bleibt nur auf deinem iPhone und wird nirgends hochgeladen.</p>
   </div>
   <div class="card">
-    <h3>Wochenbericht an Papa</h3>
-    <p class="sub">Kopiert eine kurze Zusammenfassung. Dann in WhatsApp oder iMessage einfügen.</p>
-    <div style="margin-top:12px"><button class="btn" id="bRep">Bericht kopieren</button></div>
+    <h3>An Papa senden</h3>
+    <p class="sub">Schickt Papa einen Link mit deinem aktuellen Stand. Er sieht dann alles, was du geschafft hast, und kann deine Rekorde bestätigen.</p>
+    <div style="margin-top:12px"><button class="btn" data-send="1">An Papa senden</button></div>
+    <label for="okIn">Bestätigung von Papa einfügen</label>
+    <textarea id="okIn" placeholder="Papas Nachricht mit NLOK… hier einfügen" style="min-height:60px"></textarea>
+    <button class="btn sm" id="bOkIn" style="margin-top:8px">Bestätigung übernehmen</button>
+    <div style="margin-top:14px"><button class="btn ghost sm" id="bRep">Nur Text-Bericht kopieren</button></div>
     <textarea id="repOut" readonly style="margin-top:10px;display:none"></textarea>
   </div>
   <div class="card">
@@ -340,7 +368,8 @@ const DEFNAME='Jaro';
 let S=fresh(),canSave=true;
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){canSave=false}
 if(!S.name)S.name=DEFNAME;
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(canSave){canSave=false;toast('Speichern klappt hier nicht. Bitte Sicherungscode nutzen.')}}};
+let PAPA=false;
+const persist=()=>{if(PAPA)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(canSave){canSave=false;toast('Speichern klappt hier nicht. Bitte Sicherungscode nutzen.')}}};
 const save=()=>{persist();setTimeout(check,350)};
 const $=id=>document.getElementById(id);
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)};
@@ -363,10 +392,10 @@ const LAD=[10,25,50,75,100,150,200,300,500,1000];
 function nextGoal(){const b=okBest(),z=S.jongTest?S.jongTest*2:0;if(z&&b<z)return z;return LAD.find(x=>x>b)||b+100}
 const hashPin=v=>String([...('nl#'+v)].reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,7));
 function pending(){const P=[];
-  if(S.jongTest&&!S.jongTestOk)P.push({k:'jt',l:'Jonglier-Test vom 7.12.: '+S.jongTest+' Kontakte'});
-  S.jong.forEach((e,i)=>{if(!isOk(e))P.push({k:'j'+i,l:'Jonglier-Rekord: '+e.v+' Kontakte ('+de(e.d)+')'})});
-  if(S.weltStufe>S.weltOk)P.push({k:'w',l:'Einmal um die Welt: Stufe '+S.weltStufe+' geschafft'});
-  S.tStufen.forEach((d,i)=>{if(d&&!S.tOk[i])P.push({k:'t'+i,l:'Trainer-Treppe: '+TRAINER[i].t})});
+  if(S.jongTest&&!S.jongTestOk)P.push({k:'jt',sk:'jt:'+S.jongTest,l:'Jonglier-Test vom 7.12.: '+S.jongTest+' Kontakte'});
+  S.jong.forEach((e,i)=>{if(!isOk(e))P.push({k:'j'+i,sk:'j:'+e.d+':'+e.v,l:'Jonglier-Rekord: '+e.v+' Kontakte ('+de(e.d)+')'})});
+  if(S.weltStufe>S.weltOk)P.push({k:'w',sk:'w:'+S.weltStufe,l:'Einmal um die Welt: Stufe '+S.weltStufe+' geschafft'});
+  S.tStufen.forEach((d,i)=>{if(d&&!S.tOk[i])P.push({k:'t'+i,sk:'t:'+i,l:'Trainer-Treppe: '+TRAINER[i].t})});
   return P}
 let papa=0;
 const WAIT=' <span class="chip" style="background:var(--o);color:#1a1100">wartet auf Papa</span>';
@@ -407,7 +436,7 @@ function celebrate(kind,b,title,text){
   $('ovT').textContent=title;$('ovP').textContent=text;$('ov').classList.add('show');confetti();$('bOv').focus()}
 function lvlSvg(i){return badgeSvg(TIER(i),'star','l'+i)+'<text x="50" y="102" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="20" fill="#fff">'+(i+1)+'</text>'}
 let queue=[];
-function check(){
+function check(){if(PAPA)return;
   const lv=level(xp()),w=won();
   if(S.seenLv===undefined||!S.seenB){S.seenLv=lv;S.seenB=w;persist();return}
   if(lv>S.seenLv)queue.push(['lvl',lv,'Level '+(lv+1)+': '+LV[lv][0],lv>=6?'Du denkst jetzt wie ein Trainer. Stark.':'Das hast du dir selbst erarbeitet. Weiter so!']);
@@ -591,8 +620,56 @@ function copy(txt,box,msg){
   const show=()=>{box.style.display='block';box.readOnly=true;box.value=txt;box.select();toast('Text markiert. Jetzt kopieren.')};
   try{navigator.clipboard.writeText(txt).then(()=>{toast(msg);box.style.display='block';box.value=txt},show)}catch(e){show()}
 }
-window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
-render();go(location.hash.slice(1));check();
+const b64u={e:b=>{let s='';new Uint8Array(b).forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},d:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}};
+async function enc(o){const u=new TextEncoder().encode(JSON.stringify(o));if(window.CompressionStream){try{const cs=new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u.e(await new Response(cs).arrayBuffer())}catch(e){}}return 'j'+b64u.e(u)}
+async function dec(t){const u=b64u.d(t.slice(1));if(t[0]==='z'){const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(ds).text())}return JSON.parse(new TextDecoder().decode(u))}
+const base=()=>location.href.split('#')[0];
+async function send(){const o=Object.assign({},S);delete o.foto;delete o.pin;delete o.seenB;delete o.seenLv;o.ph=S.pin||'';o.at=Date.now();
+  const url=base()+'#papa='+await enc(o),n=S.name||DEFNAME,txt=n+'s Stand in Next Level: Level '+(level(xp())+1)+', '+xp()+' XP'+(pending().length?', '+pending().length+' warten auf dich':'');
+  if(navigator.share){try{await navigator.share({title:'Next Level',text:txt,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  copy(txt+'\n'+url,$('repOut'),'Link kopiert. Jetzt Papa schicken.')}
+async function applyOk(){const m=($('okIn').value.match(/NLOK[A-Za-z0-9_-]+/)||[])[0];if(!m){toast('Da ist keine Bestätigung drin.');return}
+  let o;try{o=await dec(m.slice(4))}catch(e){toast('Die Bestätigung ist kaputt.');return}
+  if(!S.pin){toast('Erst muss Papa einmal seinen Code in deiner App festlegen.');return}
+  if(hashPin(S.pin+'|'+o.k.join(',')+'|'+(o.m||''))!==o.s){toast('Die Bestätigung passt nicht.');return}
+  let n=0;o.k.forEach(sk=>{const [t,a,b]=sk.split(':');
+    if(t==='jt'&&String(S.jongTest)===a){S.jongTestOk=true;n++}
+    else if(t==='w'&&S.weltStufe>=+a){S.weltOk=Math.max(S.weltOk,+a);n++}
+    else if(t==='t'&&S.tStufen[+a]){S.tOk[+a]=true;n++}
+    else if(t==='j'){const e=S.jong.find(e=>e.d===a&&String(e.v)===b);if(e){e.ok=true;n++}}});
+  if(o.m!==undefined&&o.m!=='')S.papaMsg=o.m;
+  $('okIn').value='';save();render();toast(n?n+(n===1?' Erfolg':' Erfolge')+' von Papa bestätigt!':'Nichts Neues zu bestätigen.')}
+function renderPV(){const n=S.name||DEFNAME,X=xp(),li=level(X),nx=LV[li+1],now=new Date(),mon=monday(now);
+  $('pvAt').textContent='Stand vom '+new Date(S.at||Date.now()).toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr';
+  $('pvName').textContent=n;$('pvAv').textContent=n[0];$('pvLvl').textContent='Level '+(li+1)+' · '+LV[li][0]+(S.nr?' · Nr. '+S.nr:'')+(S.pos?' · '+S.pos:'');
+  $('pvBar').style.width=(nx?Math.round((X-LV[li][1])/(nx[1]-LV[li][1])*100):100)+'%';$('pvXp').textContent=X+' XP'+(nx?' · noch '+(nx[1]-X)+' bis „'+nx[0]+'“':'');
+  let j=0;for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);if(S.jongTage[ymd(d)])j++}
+  $('pvW').textContent=weekCount(mon)+'/3';$('pvJ').textContent=j+'/7';$('pvB').textContent=won().length+'/'+BD.length;
+  let cal='';const st=new Date(mon);st.setDate(st.getDate()-21);for(let i=0;i<28;i++){const d=new Date(st);d.setDate(d.getDate()+i);const k=ymd(d);cal+='<div>'+(i<7?DOW[i]+'<br>':'')+d.getDate()+'.<i class="'+(S.welt[k]?'w ':'')+(S.jongTage[k]?'j':'')+'"></i></div>'}
+  $('pvCal').innerHTML=cal;
+  const P=pending();
+  $('pvPend').innerHTML=(P.length?P.map((x,i)=>'<label class="cbx"><input type="checkbox" checked data-sk="'+esc(x.sk)+'"><span>'+esc(x.l)+'</span></label>').join(''):'<p class="sub">Gerade nichts offen.</p>')
+   +'<label for="pvMsg">Nachricht an '+esc(n)+' (optional)</label><textarea id="pvMsg" maxlength="200" placeholder="z. B. Mega, 36 am Stück!"></textarea>'
+   +'<label for="pvPin">Dein Papa-Code</label><div class="row"><input id="pvPin" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="····"><button class="btn sm" id="bPvOk">Bestätigung senden</button></div>'
+   +'<p class="note">Erzeugt eine Nachricht, die du Jaro schickst. Er fügt sie in seiner App unter „Erfolge“ ein.</p><textarea id="pvOut" readonly style="display:none"></textarea>';
+  const ob=okBest();$('pvJong').innerHTML='<div class="tgt"><span class="big">'+ob+'</span><span><b>bestätigter Rekord</b><br><span class="note">'+(S.jongTest?'Test 7.12.: '+S.jongTest+' · Ziel: '+S.jongTest*2:'Test 7.12. noch nicht eingetragen')+' · nächstes Ziel: '+nextGoal()+'</span></span></div>';$('pvLad').innerHTML=ladder(99);
+  $('pvWelt').innerHTML='<li><span>Einmal um die Welt</span><b>Stufe '+Math.min(S.weltStufe+1,4)+' von 4</b></li><li><span>Einheiten gesamt</span><b>'+Object.keys(S.welt).length+'</b></li><li><span>Trainer-Treppe</span><b>'+S.tStufen.filter(Boolean).length+'/6</b></li><li><span>Trainer-Missionen</span><b>'+Object.values(S.mis).filter(Boolean).length+'/'+MIS.length+'</b></li>';
+  const w=won();$('pvTro').innerHTML=BD.map(b=>{const ok=w.includes(b.id);return '<button data-badge="'+b.id+'"><svg viewBox="0 0 100 114" class="'+(ok?'':'lk')+'">'+badgeSvg(b.c,b.i,'p'+b.id)+'</svg>'+esc(b.n)+'</button>'}).join('');
+  const L=['Noch selten','Manchmal','Meistens'];
+  $('pvFokus').innerHTML=S.fokus.slice().reverse().map(e=>'<li><span><span class="chip'+(e.v===2?' now':'')+'">'+L[e.v]+'</span>'+(e.n?'<br>'+esc(e.n):'')+'</span><time>'+de(e.d)+'</time></li>').join('')||'<li class="note">Noch keine Spiele eingetragen.</li>';
+  $('pvTb').innerHTML=S.tb.slice().reverse().map(e=>'<li><span>'+(e.q?'<span class="note">'+esc(e.q)+'</span><br>':'')+esc(e.t)+'</span><time>'+de(e.d)+'</time></li>').join('')||'<li class="note">Noch keine Einträge.</li>'}
+async function pvOk(){const pin=$('pvPin').value.trim();if(!/^\d{4}$/.test(pin)){toast('Bitte 4 Ziffern.');return}
+  if(S.ph&&hashPin(pin)!==S.ph){toast('Falscher Code.');return}if(!S.ph){toast('Jaro hat noch keinen Papa-Code. Leg ihn einmal in seiner App fest.');return}
+  const k=[...document.querySelectorAll('#pvPend input[data-sk]:checked')].map(x=>x.dataset.sk),m=$('pvMsg').value.trim().slice(0,200);
+  if(!k.length&&!m){toast('Nichts ausgewählt.');return}
+  const code='NLOK'+await enc({k,m,s:hashPin(S.ph+'|'+k.join(',')+'|'+m)}),txt='Papa hat bestätigt! Kopier diese ganze Nachricht und füg sie in Next Level unter „Erfolge“ ein:\n'+code;
+  if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
+  copy(txt,$('pvOut'),'Bestätigung kopiert. Jetzt Jaro schicken.')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-send],#bOkIn,#bPvOk');if(!b)return;if(b.dataset.send)send();else if(b.id==='bOkIn')applyOk();else pvOk()});
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#papa='))location.reload();else if(!PAPA)go(location.hash.slice(1))});
+if(location.hash.startsWith('#papa=')){PAPA=true;document.body.classList.add('pm');
+  dec(location.hash.slice(6)).then(o=>{S=Object.assign(fresh(),o);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('act',v.id==='v-papa'));renderPV()}).catch(()=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('act',v.id==='v-papa'));$('pvAt').textContent='Der Link ist unvollständig. Bitte Jaro, ihn nochmal zu senden.'})}
+else{render();go(location.hash.slice(1));check()}
 {const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;let hid=false;try{hid=!!localStorage.getItem(KEY+'-inst')}catch(e){}
 if(ios&&!sa&&!hid&&!/claude/.test(location.hostname))$('inst').style.display='block'}
 setInterval(()=>{if(document.visibilityState==='visible')renderHeute()},60000);
