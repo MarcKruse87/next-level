@@ -43,7 +43,7 @@ h1{font-size:40px;font-weight:800}h2{font-size:26px;font-weight:700}h3{font-size
 .ring .num{font-size:52px;font-weight:800}.ring small{display:block;color:var(--mute);font-size:14px;margin-top:-6px}
 .btn{appearance:none;border:0;border-radius:14px;min-height:48px;padding:10px 16px;font:600 16px Barlow,sans-serif;background:var(--g);color:#fff;cursor:pointer;width:100%}
 .btn.ghost{background:var(--card2);color:var(--ink)}.btn.on{background:var(--o);color:#1a1100}
-.btn.sm{min-height:44px;width:auto;padding:8px 14px;font-size:15px}
+.btn.sm{min-height:44px;width:auto;padding:8px 14px;font-size:15px;flex:none;white-space:nowrap}
 .btn:focus-visible,input:focus-visible,textarea:focus-visible,.chip:focus-visible,nav button:focus-visible{outline:3px solid var(--o);outline-offset:2px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
 .day{text-align:center;font-size:13px;color:var(--mute)}
@@ -111,6 +111,14 @@ a{color:var(--g2)}
 .inst{display:none;background:var(--o);color:#1a1100;border:0}
 .inst ol{margin:8px 0 0;padding-left:20px}.inst li{margin:4px 0}.inst svg{width:18px;height:18px;vertical-align:-3px}
 .inst .x{color:#1a1100}
+.goals li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.goals li:first-child{border-top:0}.goals .gn{font:800 30px/1 "Barlow Condensed";color:var(--o2);text-align:center}.goals .gn small{display:block;font:600 12px Barlow;color:var(--mute)}
+details.how{margin-top:12px;background:var(--card2);border-radius:14px;padding:4px 14px}
+details.how summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+details.how ol{margin:0 0 12px;padding-left:20px}details.how li{margin:6px 0}
+.lad{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lad span{padding:6px 10px;border-radius:10px;background:var(--card2);color:var(--mute);font:700 16px "Barlow Condensed";white-space:nowrap}
+.lad .ok{background:var(--g);color:#fff}.lad .nx{background:var(--o);color:#1a1100;transform:scale(1.08)}
+.tgt{display:flex;align-items:baseline;gap:10px;margin-top:8px}.tgt .big{color:var(--o2);font-size:56px}
 .pass{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(135deg,#1f8a4a,#0f3d24);color:#fff;border:0;position:relative;overflow:hidden;cursor:pointer}
 .pass:after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:14px solid rgba(255,255,255,.08)}
 .av{width:96px;height:96px;border-radius:50%;background:#0d1a13 center/cover;border:4px solid #ffb020;display:grid;place-items:center;font:800 46px "Barlow Condensed";color:#ffb020}
@@ -132,6 +140,19 @@ a{color:var(--g2)}
   <div class="top"><div><div class="date" id="today"></div><h1 id="hello">Moin!</h1></div></div>
   <div class="card pass" data-go="ich" data-focus="nr" role="button" tabindex="0" aria-label="Spielerpass bearbeiten"><div class="av" id="av"></div><div><div class="kick" style="color:#ffb020">Spielerpass</div><div class="pn" id="pName"></div><div class="pc" id="pClub"></div><div id="pChips"></div></div></div>
   <div class="card papamsg" id="papaMsgCard" style="display:none"><div class="kick">Nachricht von Papa</div><p id="papaMsgTxt"></p></div>
+  <div class="card">
+    <div class="kick">Deine nächsten Ziele</div>
+    <ul class="log goals" id="goals" style="margin-top:4px"></ul>
+    <details class="how"><summary>So funktioniert's</summary><ol>
+      <li><b>3-mal pro Woche „Einmal um die Welt“</b> üben (Mo bis So). Danach auf „Heute geübt“ tippen.</li>
+      <li><b>Jeden Tag 5 Minuten jonglieren</b> und abhaken. Wenn du einen Versuch zählst, trag die Kontakte am Stück unter „Karte“ ein.</li>
+      <li><b>Neuer Rekord?</b> Film ihn und schick Papa das Video. Papa bestätigt mit seinem Code, dann zählt er.</li>
+      <li>Kannst du eine Stufe von „Um die Welt“ sicher, tipp unter „Karte“ auf die Nummer und zeig sie Papa.</li>
+      <li><b>Nach jedem Spiel</b> kurz den Fokus eintragen: Warst du nach Ballverlust sofort da?</li>
+      <li><b>Trainer werden:</b> Missionen erledigen, ins Trainertagebuch schreiben, Schritt für Schritt die Treppe hoch.</li>
+      <li>Alles bringt XP. Mit XP steigst du im Level auf und holst Abzeichen. Am Sonntag den Wochenbericht an Papa schicken.</li>
+    </ol></details>
+  </div>
   <div class="card inst" id="inst">
     <div class="row sp"><h3>Hol dir die App aufs iPhone</h3><button class="x" id="bInstX" aria-label="Schließen">×</button></div>
     <ol><li>Unten in Safari auf <b>Teilen</b> tippen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg></li><li><b>Zum Home-Bildschirm</b> wählen (evtl. etwas runterscrollen)</li><li>Oben rechts <b>Hinzufügen</b>. Fertig, ab jetzt über das Icon öffnen.</li></ol>
@@ -164,7 +185,9 @@ a{color:var(--g2)}
     <div class="legend"><span><b style="background:var(--g)"></b>Um die Welt</span><span><b style="background:var(--g2)"></b>Jonglieren</span></div>
   </div>
   <div class="card">
-    <div class="row sp"><div><div class="kick">Jeden Tag 5 Minuten</div><h3>Jonglieren</h3><p class="sub" id="jongSub"></p></div></div>
+    <div class="kick">Jeden Tag 5 Minuten</div><h3>Jonglieren</h3>
+    <div class="tgt"><span class="big" id="jTgt">–</span><span><b>Kontakte am Stück</b><br><span class="note">dein nächstes Ziel</span></span></div>
+    <p class="sub" id="jongSub"></p><div class="lad" id="ladH"></div>
     <div style="margin-top:12px"><button class="btn ghost" id="bJong">5 Minuten geschafft</button></div>
   </div>
   <div class="card tip">
@@ -194,6 +217,7 @@ a{color:var(--g2)}
     <p class="sub">Nach dem Urlaub mindestens das Doppelte vom Test am 7.12.</p>
     <div id="jongTestBox"></div>
     <div id="jongProg"></div>
+    <div class="kick" style="margin-top:12px">Deine Zielleiter</div><div class="lad" id="ladK"></div>
     <label for="jVal">Neuer Versuch (Kontakte am Stück)</label>
     <div class="row"><input id="jVal" type="number" inputmode="numeric" min="0" placeholder="z. B. 25"><button class="btn sm" id="bJVal">Eintragen</button></div>
     <ul class="log" id="jLog"></ul>
@@ -336,7 +360,7 @@ function okBest(){return S.jong.filter(isOk).reduce((a,b)=>Math.max(a,b.v),0)}
 const wOk=()=>Math.min(S.weltStufe,S.weltOk);
 const tDone=i=>S.tStufen[i]&&S.tOk[i];
 const LAD=[10,25,50,75,100,150,200,300,500,1000];
-function nextGoal(){const b=okBest(),z=S.jongTest&&S.jongTestOk?S.jongTest*2:0;if(z&&b<z)return z;return LAD.find(x=>x>b)||b+100}
+function nextGoal(){const b=okBest(),z=S.jongTest?S.jongTest*2:0;if(z&&b<z)return z;return LAD.find(x=>x>b)||b+100}
 const hashPin=v=>String([...('nl#'+v)].reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,7));
 function pending(){const P=[];
   if(S.jongTest&&!S.jongTestOk)P.push({k:'jt',l:'Jonglier-Test vom 7.12.: '+S.jongTest+' Kontakte'});
@@ -444,7 +468,9 @@ function renderHeute(){
   const done=!!S.welt[t];$('bWelt').textContent=done?'Heute erledigt (rückgängig)':'Heute geübt';$('bWelt').classList.toggle('on',done);
   const jd=!!S.jongTage[t];$('bJong').textContent=jd?'Heute erledigt (rückgängig)':'5 Minuten geschafft';$('bJong').classList.toggle('on',jd);
   const b=best(),z=S.jongTest?S.jongTest*2:null;
-  $('jongSub').textContent=b?('Dein Rekord: '+b+(z?' · Ziel: '+z:'')):'Trag unter Karte deinen Test vom 7.12. ein.';
+  {const ob=okBest(),g=nextGoal();$('jTgt').textContent=g;
+  $('jongSub').textContent=ob?'Bestätigter Rekord: '+ob+'. Noch '+(g-ob)+' Kontakte mehr, dann hast du das nächste Ziel.'+(b>ob?' ('+b+' wartet auf Papa)':''):S.jongTest?'Dein Test vom 7.12.: '+S.jongTest+'. Schaffst du '+g+' am Stück, hast du das nächste Ziel.':'Trag unter „Karte“ deinen Test vom 7.12. ein. Dann bekommst du deine Ziele.';
+  $('ladH').innerHTML=ladder(4);$('ladK').innerHTML=ladder(99);renderGoals()}
   let html='';for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);const k=ymd(d);html+='<div class="day">'+DOW[i]+'<i class="'+(S.welt[k]?'w ':'')+(S.jongTage[k]?'j ':'')+(k===t?'t':'')+'"></i></div>'}
   $('days').innerHTML=html;
   const n=kw(now);$('blick').textContent=BLICK[n%BLICK.length];
@@ -470,6 +496,18 @@ function renderTrainer(){
   $('tbQ').textContent=BLICK[kw(new Date())%BLICK.length];
   $('tbLog').innerHTML=S.tb.slice().reverse().map((e,i)=>'<li><span>'+(e.q?'<span class="note">'+esc(e.q)+'</span><br>':'')+esc(e.t)+'</span><span><time>'+de(e.d)+'</time><button class="x" data-del-t="'+(S.tb.length-1-i)+'" aria-label="Löschen">×</button></span></li>').join('');
 }
+function ladder(max){const ob=okBest(),z=S.jongTest?S.jongTest*2:0,g=nextGoal();
+  let m=[...new Set([z,...LAD].filter(Boolean))].sort((a,b)=>a-b);
+  let i=m.findIndex(x=>x===g);if(i<0){m.push(g);m.sort((a,b)=>a-b);i=m.indexOf(g)}
+  if(max<99)m=m.slice(Math.max(0,i-1),i-1+max);
+  return m.map(x=>'<span class="'+(ob>=x?'ok':x===g?'nx':'')+'">'+(ob>=x?'✓ ':'')+x+(x===z?' (×2)':'')+'</span>').join('')}
+function renderGoals(){const now=new Date(),c=weekCount(monday(now)),X=xp(),li=level(X),nx=LV[li+1],ts=S.tStufen.indexOf(false),ob=okBest(),g=nextGoal();
+  const G=[[g,'Kontakte','Jonglieren: '+g+' am Stück schaffen'+(ob?' (Rekord '+ob+', noch '+(g-ob)+')':'')],
+   [c>=3?'✓':(3-c)+'×','diese Woche',c>=3?'Einmal um die Welt: Wochenziel geschafft!':'Einmal um die Welt: noch '+(3-c)+'-mal üben'],
+   [S.weltStufe>=4?'✓':S.weltStufe+1,'Stufe',S.weltStufe>=4?'Alle Stufen von „Um die Welt“ geschafft':'Stufe '+(S.weltStufe+1)+' sicher können: '+WELT[S.weltStufe].split(':')[0]],
+   [ts<0?'✓':ts+1,'Treppe',ts<0?'Trainer-Treppe geschafft':'Trainer: '+TRAINER[ts].t],
+   [nx?nx[1]-X:'✓','XP',nx?'Noch '+(nx[1]-X)+' XP bis Level '+(li+2)+' „'+nx[0]+'“':'Höchstes Level erreicht']];
+  $('goals').innerHTML=G.map(x=>'<li><div class="gn">'+esc(x[0])+'<small>'+esc(x[1])+'</small></div><div>'+esc(x[2])+'</div></li>').join('')}
 function renderPass(){const n=S.name||DEFNAME;$('pName').textContent=n;$('pClub').textContent=S.club||'';
   const av=$('av');if(S.foto){av.style.backgroundImage='url("'+S.foto+'")';av.textContent=''}else{av.style.backgroundImage='';av.textContent=n[0].toUpperCase()}
   const ch=[];if(S.nr)ch.push('Nr. '+esc(S.nr));if(S.pos)ch.push(esc(S.pos));ch.push('Level '+(level(xp())+1));
