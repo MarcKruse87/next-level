@@ -111,6 +111,12 @@ a{color:var(--g2)}
 .inst{display:none;background:var(--o);color:#1a1100;border:0}
 .inst ol{margin:8px 0 0;padding-left:20px}.inst li{margin:4px 0}.inst svg{width:18px;height:18px;vertical-align:-3px}
 .inst .x{color:#1a1100}
+.pass{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(135deg,#1f8a4a,#0f3d24);color:#fff;border:0;position:relative;overflow:hidden;cursor:pointer}
+.pass:after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:14px solid rgba(255,255,255,.08)}
+.av{width:96px;height:96px;border-radius:50%;background:#0d1a13 center/cover;border:4px solid #ffb020;display:grid;place-items:center;font:800 46px "Barlow Condensed";color:#ffb020}
+.pass .pn{font:800 38px/1 "Barlow Condensed"}.pass .pc{font-size:15px;color:#d5eadc;margin-top:2px}
+.pass .chip{background:rgba(255,255,255,.16);color:#fff;margin-top:8px}
+.papamsg{background:var(--card);border:2px dashed var(--o)}.papamsg p{font-size:19px;font-weight:600;margin:6px 0 0}
 .papa{border:2px solid var(--o)}.papa .log li{align-items:center;flex-wrap:wrap}.papa .log li>span:first-child{flex:1 1 180px}
 .ph{display:block;width:100%;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--o);color:#1a1100;font:700 15px Barlow,sans-serif;border:0;text-align:left;cursor:pointer;min-height:44px}
 .pin{font:800 32px 'Barlow Condensed';letter-spacing:.4em;text-align:center}
@@ -124,6 +130,8 @@ a{color:var(--g2)}
 <!-- HEUTE -->
 <section class="view act" id="v-heute">
   <div class="top"><div><div class="date" id="today"></div><h1 id="hello">Moin!</h1></div></div>
+  <div class="card pass" data-go="ich" data-focus="nr" role="button" tabindex="0" aria-label="Spielerpass bearbeiten"><div class="av" id="av"></div><div><div class="kick" style="color:#ffb020">Spielerpass</div><div class="pn" id="pName"></div><div class="pc" id="pClub"></div><div id="pChips"></div></div></div>
+  <div class="card papamsg" id="papaMsgCard" style="display:none"><div class="kick">Nachricht von Papa</div><p id="papaMsgTxt"></p></div>
   <div class="card inst" id="inst">
     <div class="row sp"><h3>Hol dir die App aufs iPhone</h3><button class="x" id="bInstX" aria-label="Schließen">×</button></div>
     <ol><li>Unten in Safari auf <b>Teilen</b> tippen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg></li><li><b>Zum Home-Bildschirm</b> wählen (evtl. etwas runterscrollen)</li><li>Oben rechts <b>Hinzufügen</b>. Fertig, ab jetzt über das Icon öffnen.</li></ol>
@@ -206,7 +214,7 @@ a{color:var(--g2)}
 
 <!-- TRAINER -->
 <section class="view" id="v-trainer">
-  <div class="top"><div><div class="date">Ohne Druck, Schritt für Schritt</div><h1>Mein Weg zum Trainer</h1></div></div>
+  <div class="top"><div><div class="date">Ohne Druck, Schritt für Schritt</div><h1 id="tHead">Mein Weg zum Trainer</h1><p class="sub" style="margin-top:8px">Im Sportunterricht hast du richtig gutes Feedback bekommen. Papa macht es beim Fußball vor: vom Spieler zum Trainer. Das hier ist dein Weg dahin.</p></div></div>
   <div class="card">
     <div class="row sp"><h3>Die Treppe</h3><span class="chip now" id="tCount">0/6</span></div>
     <svg class="stairs" id="stairs" viewBox="0 0 340 170" role="img" aria-label="Trainer-Treppe"></svg>
@@ -243,9 +251,15 @@ a{color:var(--g2)}
     <ul class="log" id="xpRules"></ul>
   </div>
   <div class="card">
-    <label for="nm" style="margin-top:0">Dein Vorname</label>
+    <h3>Mein Spielerpass</h3>
+    <label for="nm">Vorname</label>
     <input id="nm" autocomplete="given-name" placeholder="Vorname">
-    <p class="note">Steht nur auf deinem iPhone.</p>
+    <div class="row" style="align-items:flex-end"><div style="flex:1"><label for="nr">Rückennummer</label><input id="nr" type="number" inputmode="numeric" min="1" max="99" placeholder="z. B. 10"></div><div style="flex:2"><label for="pos">Position</label><input id="pos" placeholder="z. B. Mittelfeld"></div></div>
+    <label for="club">Verein und Team</label>
+    <input id="club" placeholder="Verein · Team">
+    <label for="foto">Profilbild</label>
+    <div class="row" style="flex-wrap:wrap"><input id="foto" type="file" accept="image/*" style="flex:1"><button class="btn sm ghost" id="bFotoX">Bild entfernen</button></div>
+    <p class="note">Das Bild bleibt nur auf deinem iPhone und wird nirgends hochgeladen.</p>
   </div>
   <div class="card">
     <h3>Wochenbericht an Papa</h3>
@@ -297,9 +311,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const weekKey=d=>ymd(monday(d));
 const kw=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
-const fresh=()=>({v:1,name:'',welt:{},weltStufe:0,jong:[],jongTest:null,jongTage:{},fokus:[],tStufen:[false,false,false,false,false,false],mis:{},tb:[],weltOk:0,tOk:[false,false,false,false,false,false],jongTestOk:false,pin:null});
+const fresh=()=>({v:1,name:'',welt:{},weltStufe:0,jong:[],jongTest:null,jongTage:{},fokus:[],tStufen:[false,false,false,false,false,false],mis:{},tb:[],weltOk:0,tOk:[false,false,false,false,false,false],jongTestOk:false,pin:null,nr:'',pos:'',club:'TuS Henrichenburg · D1 · Saison 2026/27',foto:'',papaMsg:''});
+const DEFNAME='Jaro';
 let S=fresh(),canSave=true;
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){canSave=false}
+if(!S.name)S.name=DEFNAME;
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(canSave){canSave=false;toast('Speichern klappt hier nicht. Bitte Sicherungscode nutzen.')}}};
 const save=()=>{persist();setTimeout(check,350)};
 const $=id=>document.getElementById(id);
@@ -393,7 +409,7 @@ function renderPapa(){const P=pending(),now=Date.now()<papa;
   let h='<div class="kick">Papa-Check</div><h3>'+(P.length?P.length+(P.length===1?' Erfolg wartet':' Erfolge warten')+' auf Papa':'Alles bestätigt')+'</h3>';
   h+='<p class="sub">'+(P.length?'Zeig es Papa oder schick ihm das Video. Er bestätigt mit seinem Code, dann gibt es die XP.':'Neue Rekorde, Stufen und Trainer-Schritte landen hier, bis Papa sie bestätigt.')+'</p>';
   if(P.length)h+='<ul class="log">'+P.map(x=>'<li><span>'+esc(x.l)+'</span>'+(now?'<span class="row" style="gap:6px"><button class="btn sm" data-ok="'+x.k+'">OK</button><button class="btn sm ghost" data-no="'+x.k+'">Nein</button></span>':'')+'</li>').join('')+'</ul>';
-  if(now)h+='<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm ghost" id="bPapaEnd">Papa-Modus beenden</button><button class="btn sm ghost" id="bPinNew">Code ändern</button></div><div id="pinNewBox"></div>';
+  if(now)h+='<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm ghost" id="bPapaEnd">Papa-Modus beenden</button><button class="btn sm ghost" id="bPinNew">Code ändern</button></div><div id="pinNewBox"></div><label for="msgIn">Nachricht an '+esc(S.name||DEFNAME)+' (steht auf „Heute“)</label><textarea id="msgIn" maxlength="200" placeholder="z. B. Stark, wie du drangeblieben bist!">'+esc(S.papaMsg||'')+'</textarea><button class="btn sm" id="bMsg" style="margin-top:8px">Nachricht speichern</button>';
   else if(P.length||!S.pin)h+='<label for="pinIn">'+(S.pin?'Papa-Code':'Papa: Lege einen 4-stelligen Code fest')+'</label><div class="row"><input id="pinIn" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="····"><button class="btn sm" id="bPin">'+(S.pin?'Entsperren':'Festlegen')+'</button></div>'+(S.pin?'':'<p class="note">Nur Papa (oder Roxi) kennt den Code. Jaro gibt ihn nicht selbst ein.</p>');
   $('papaCard').innerHTML=h}
 function renderTro(){const w=won();$('troCount').textContent=w.length+' von '+BD.length+' Abzeichen';
@@ -454,8 +470,14 @@ function renderTrainer(){
   $('tbQ').textContent=BLICK[kw(new Date())%BLICK.length];
   $('tbLog').innerHTML=S.tb.slice().reverse().map((e,i)=>'<li><span>'+(e.q?'<span class="note">'+esc(e.q)+'</span><br>':'')+esc(e.t)+'</span><span><time>'+de(e.d)+'</time><button class="x" data-del-t="'+(S.tb.length-1-i)+'" aria-label="Löschen">×</button></span></li>').join('');
 }
-function renderIch(){if(document.activeElement!==$('nm'))$('nm').value=S.name}
-function render(){renderHeute();renderLevel();renderKarte();renderFig();renderTrainer();renderStairs();renderTro();renderPapa();renderIch()}
+function renderPass(){const n=S.name||DEFNAME;$('pName').textContent=n;$('pClub').textContent=S.club||'';
+  const av=$('av');if(S.foto){av.style.backgroundImage='url("'+S.foto+'")';av.textContent=''}else{av.style.backgroundImage='';av.textContent=n[0].toUpperCase()}
+  const ch=[];if(S.nr)ch.push('Nr. '+esc(S.nr));if(S.pos)ch.push(esc(S.pos));ch.push('Level '+(level(xp())+1));
+  $('pChips').innerHTML=ch.map(c=>'<span class="chip">'+c+'</span>').join('');
+  $('tHead').textContent=n+'s Weg zum Trainer';
+  $('papaMsgCard').style.display=S.papaMsg?'block':'none';$('papaMsgTxt').textContent=S.papaMsg||''}
+function renderIch(){[['nm','name'],['nr','nr'],['pos','pos'],['club','club']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=S[k]||''})}
+function render(){renderHeute();renderLevel();renderKarte();renderFig();renderTrainer();renderStairs();renderTro();renderPapa();renderPass();renderIch()}
 
 const VIEWS=['heute','karte','trainer','ich'];
 function go(v,focus){if(!VIEWS.includes(v))v='heute';
@@ -465,7 +487,7 @@ function go(v,focus){if(!VIEWS.includes(v))v='heute';
   window.scrollTo(0,0);if(focus)setTimeout(()=>$(focus)&&$(focus).focus(),250)}
 
 document.addEventListener('click',e=>{
-  const el=e.target.closest('button,[data-mis]');if(!el)return;
+  const el=e.target.closest('button,[data-mis],.pass');if(!el)return;
   const t=ymd(new Date());
   if(el.dataset.go){go(el.dataset.go,el.dataset.focus);return}
   if(el.id==='bOv'){$('ov').classList.remove('show');if(queue.length)setTimeout(()=>celebrate(...queue.shift()),250);return}
@@ -480,6 +502,8 @@ document.addEventListener('click',e=>{
     if(!S.pin){S.pin=hashPin(v);persist();papa=Date.now()+3*60000;render();toast('Papa-Code gespeichert.');return}
     if(hashPin(v)!==S.pin){$('pinIn').value='';toast('Falscher Code.');return}papa=Date.now()+3*60000;render();return}
   if(el.id==='bPapaEnd'){papa=0;render();return}
+  if(el.id==='bFotoX'){S.foto='';$('foto').value='';persist();renderPass();return}
+  if(el.id==='bMsg'){S.papaMsg=$('msgIn').value.trim().slice(0,200);persist();render();toast(S.papaMsg?'Nachricht gespeichert.':'Nachricht entfernt.');return}
   if(el.id==='bPinNew'){$('pinNewBox').innerHTML='<label for="pinNew">Neuer Code</label><div class="row"><input id="pinNew" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button class="btn sm" id="bPinSave">Speichern</button></div>';return}
   if(el.id==='bPinSave'){const v=$('pinNew').value.trim();if(!/^\d{4}$/.test(v)){toast('Bitte 4 Ziffern.');return}S.pin=hashPin(v);persist();render();toast('Neuer Code gespeichert.');return}
   if(el.dataset.ok||el.dataset.no){if(Date.now()>=papa){render();toast('Bitte Code neu eingeben.');return}
@@ -504,7 +528,11 @@ document.addEventListener('click',e=>{
   if(el.id==='bImp'){try{const c=$('bakOut').value.trim().replace(/^NL1:/,'');const d=JSON.parse(decodeURIComponent(escape(atob(c))));if(!d||d.v!==1)throw 0;S=Object.assign(fresh(),d);save();render();$('bImp').style.display='none';$('bakOut').style.display='none';toast('Wiederhergestellt.')}catch(err){toast('Der Code passt nicht.')}return}
 });
 document.addEventListener('keydown',e=>{const m=e.target.closest&&e.target.closest('[data-mis]');if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();m.click()}});
-$('nm').addEventListener('input',e=>{S.name=e.target.value.trim().slice(0,30);save();renderHeute()});
+$('nm').addEventListener('input',e=>{S.name=e.target.value.trim().slice(0,30);persist();renderHeute();renderPass()});
+[['nr','nr',2],['pos','pos',30],['club','club',60]].forEach(([id,k,m])=>$(id).addEventListener('input',e=>{S[k]=e.target.value.trim().slice(0,m);persist();renderPass()}));
+$('foto').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
+  img.onload=()=>{const c=document.createElement('canvas'),z=320,sc=Math.max(z/img.width,z/img.height);c.width=c.height=z;const g=c.getContext('2d');g.drawImage(img,(z-img.width*sc)/2,(z-img.height*sc)/2,img.width*sc,img.height*sc);S.foto=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(u);persist();renderPass();toast('Profilbild gespeichert.')};
+  img.onerror=()=>toast('Das Bild konnte nicht geladen werden.');img.src=u});
 
 function report(){
   const now=new Date(),mon=monday(now),c=weekCount(mon);let j=0;
